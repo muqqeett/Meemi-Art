@@ -171,10 +171,13 @@ export function PlumHero({
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-x-8 gap-y-6 px-4 pt-10 pb-8 sm:px-8 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:px-12 lg:py-0">
         {/* ── Copy ─────────────────────────────────────────────────────────── */}
         <div className="font-figtree flex flex-col items-start gap-6">
-          <h1
-            id="home-hero-title"
-            className="pl-display text-[56px] leading-[54px] tracking-[-0.035em] sm:text-[68px] sm:leading-[64px] lg:text-[80px] lg:leading-[76px]"
-          >
+          {/*
+            "Make something cute today." is the visual headline, so it keeps
+            the display type and the drawn underline — but it is a styled
+            paragraph, not a heading. The page's one H1 is the line beneath it,
+            which says what the shop is about in the words people search for.
+          */}
+          <p className="pl-display text-[56px] leading-[54px] tracking-[-0.035em] sm:text-[68px] sm:leading-[64px] lg:text-[80px] lg:leading-[76px]">
             Make something
             <span className="mt-0 flex items-start gap-3 sm:gap-5">
               <span className="relative inline-block pb-1">
@@ -198,11 +201,20 @@ export function PlumHero({
               </span>
               <span>today.</span>
             </span>
-          </h1>
-
-          <p className="max-w-[420px] text-[17px] leading-[26px] text-pl-muted sm:text-[19px] sm:leading-[28px]">
-            Easy crochet patterns and digital tools, made with Meemi.
           </p>
+
+          {/*
+            The H1. Sized and coloured as the supporting line it replaced:
+            `font-normal` and `text-pl-muted` are explicit because the global
+            heading rule would otherwise paint it brand purple, and `id` is what
+            the section's `aria-labelledby` points at.
+          */}
+          <h1
+            id="home-hero-title"
+            className="max-w-[420px] text-[17px] leading-[26px] font-normal text-pl-muted sm:text-[19px] sm:leading-[28px]"
+          >
+            Easy crochet patterns for beginners
+          </h1>
 
           <div className="flex flex-wrap gap-3">
             <Link

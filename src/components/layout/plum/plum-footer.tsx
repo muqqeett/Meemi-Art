@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
 import { legalNav, siteConfig } from "@/lib/config";
+import { marketplaceProfiles } from "@/lib/social";
+import { FooterProfileLinks } from "@/components/layout/plum/plum-profile-links";
 
 /**
  * Plum Studio footer — Figma "Footer" (15:412).
@@ -44,12 +46,22 @@ function Column({
   title: string;
   links: readonly { label: string; href: string }[];
 }) {
+  // Styled text, not a heading. Footer labels are navigation chrome repeated on
+  // every page; as H2s they added four headings to each page's outline that
+  // compete with the page's own sections. The list is still named — through
+  // aria-labelledby, which is how a screen reader announces "Shop, list of 2
+  // items" — so nothing is lost for the people the headings were serving.
+  const labelId = `footer-${title.toLowerCase().replace(/\s+/g, "-")}`;
+
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h2 className="font-figtree text-base leading-[22px] font-bold tracking-[-0.005em] text-pl-on-dark">
+      <p
+        id={labelId}
+        className="font-figtree text-base leading-[22px] font-bold tracking-[-0.005em] text-pl-on-dark"
+      >
         {title}
-      </h2>
-      <ul className="flex flex-col gap-2">
+      </p>
+      <ul aria-labelledby={labelId} className="flex flex-col gap-2">
         {links.map((link) => (
           <li key={link.href}>
             <Link
@@ -66,6 +78,8 @@ function Column({
 }
 
 export function PlumFooter() {
+  const profiles = marketplaceProfiles();
+
   return (
     <footer className="mt-auto w-full bg-plum-900">
       <div className="mx-auto w-full max-w-[1280px] px-4 pt-10 pb-8 sm:px-6 lg:px-8 lg:pt-16 lg:pb-10">
@@ -82,9 +96,9 @@ export function PlumFooter() {
           <Column title="Help" links={HELP} />
 
           <div className="flex min-w-0 flex-col gap-3 sm:col-span-2 lg:col-span-1">
-            <h2 className="font-figtree text-base leading-[22px] font-bold tracking-[-0.005em] text-pl-on-dark">
+            <p className="font-figtree text-base leading-[22px] font-bold tracking-[-0.005em] text-pl-on-dark">
               Stay up to date
-            </h2>
+            </p>
             <p className="font-figtree text-sm leading-[22px] text-plum-200">
               Questions about a pattern or an order? Write to us.
             </p>
@@ -94,6 +108,7 @@ export function PlumFooter() {
             >
               {siteConfig.email}
             </a>
+            <FooterProfileLinks profiles={profiles} />
           </div>
         </div>
       </div>

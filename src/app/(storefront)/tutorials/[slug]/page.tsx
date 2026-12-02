@@ -16,6 +16,7 @@ import { ContentBlocks } from "@/components/content/content-blocks";
 import { RelatedPatterns } from "@/components/content/related-patterns";
 import { TutorialCardLink } from "@/components/content/tutorial-card";
 import { TutorialMaterials, TutorialSteps } from "@/components/content/tutorial-steps";
+import { firstText } from "@/lib/seo/text";
 import { blocksToPlainText, headingId } from "@/lib/content/blocks";
 import { resourcePath } from "@/lib/content/resources";
 import { learnMetadata } from "@/lib/content/seo";
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: PageProps<"/tutorials/[slug]"
 
   return learnMetadata({
     title: tutorial.seoTitle ?? tutorial.title,
-    description: tutorial.seoDescription ?? tutorial.excerpt,
+    description: firstText(tutorial.seoDescription, tutorial.excerpt),
     path: `/tutorials/${tutorial.slug}`,
     type: "article",
     image: tutorial.coverImageUrl

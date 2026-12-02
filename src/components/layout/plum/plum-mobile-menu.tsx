@@ -15,12 +15,16 @@ import {
 import { Logo } from "@/components/brand/logo";
 import { signOutAction } from "@/lib/actions/auth";
 import { SHOP_CATEGORIES, type ShopMenuCategory } from "@/lib/shop-categories";
+import { ProfileIcon } from "@/components/layout/plum/plum-profile-links";
+import type { MarketplaceProfile } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 type PlumMobileMenuProps = {
   /** What is listed in each of the five categories — see `getShopMenuCategories`. */
   categories: ShopMenuCategory[];
   user: { name: string | null; email: string } | null;
+  /** Etsy and Pinterest; empty until configured, and then no section is drawn. */
+  profiles?: MarketplaceProfile[];
 };
 
 /** Standing pages below the Shop accordion, in the order the design draws them. */
@@ -64,7 +68,7 @@ const SUB_ROW = "pl-focus flex h-11 w-full items-center pr-5 pl-12 text-left tex
  * products but no sub-categories goes straight to its page, since an
  * accordion holding only "All …" would be an extra tap for nothing.
  */
-export function PlumMobileMenu({ categories, user }: PlumMobileMenuProps) {
+export function PlumMobileMenu({ categories, user, profiles = [] }: PlumMobileMenuProps) {
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(true);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
@@ -261,6 +265,31 @@ export function PlumMobileMenu({ categories, user }: PlumMobileMenuProps) {
               </Link>
             ))}
           </nav>
+
+          {profiles.length > 0 && (
+            <>
+              <div className="px-5 py-2">
+                <div className="h-px w-full bg-pl-line" />
+              </div>
+              <nav aria-label="Find us elsewhere">
+                {profiles.map((profile) => (
+                  <a
+                    key={profile.id}
+                    href={profile.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={profile.ariaLabel}
+                    data-outbound={profile.id}
+                    onClick={close}
+                    className={TOP_ROW}
+                  >
+                    <ProfileIcon id={profile.id} className="size-5 shrink-0" />
+                    {profile.label}
+                  </a>
+                ))}
+              </nav>
+            </>
+          )}
 
           {/* Signed in only. The header's wishlist icon is hidden on phones, and
               both pages sit behind sign-in, so they are offered here rather

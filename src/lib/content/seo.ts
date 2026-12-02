@@ -23,7 +23,14 @@ export function learnMetadata({
   modifiedTime,
   canonicalOverride,
 }: {
-  title: string;
+  /**
+   * A plain string is passed through the root layout's `%s | Meemi Art`
+   * template, which appends the brand. `{ absolute }` is used exactly as
+   * written, for a title that already ends in it — the form SEO copy is
+   * usually supplied in, and the one that would otherwise read
+   * "… | Meemi Art | Meemi Art".
+   */
+  title: string | { absolute: string };
   description: string;
   /** Site-relative, e.g. "/resources/hook-sizes". */
   path: string;
@@ -35,6 +42,9 @@ export function learnMetadata({
   canonicalOverride?: string | null;
 }): Metadata {
   const url = `${siteConfig.url}${path}`;
+  // Open Graph and Twitter take a plain string, so the absolute form is
+  // unwrapped for them. They are not run through the template either way.
+  const shareTitle = typeof title === "string" ? title : title.absolute;
   const images = image ? [{ url: image.url, alt: image.alt }] : [{ url: siteConfig.ogImage, alt: siteConfig.name }];
 
   return {
@@ -45,7 +55,7 @@ export function learnMetadata({
       type,
       siteName: siteConfig.name,
       locale: "en_US",
-      title,
+      title: shareTitle,
       description,
       url: canonicalOverride ?? url,
       images,
@@ -54,7 +64,7 @@ export function learnMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: shareTitle,
       description,
       images: images.map((entry) => entry.url),
     },

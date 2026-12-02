@@ -40,6 +40,8 @@
     "test:product-analytics": "cross-env NODE_OPTIONS=--conditions=react-server tsx scripts/test-product-analytics.ts",
     "cloudinary:project-orphans": "cross-env NODE_OPTIONS=--conditions=react-server tsx scripts/cloudinary-project-orphans.ts",
     "test:notifications": "cross-env NODE_OPTIONS=--conditions=react-server tsx scripts/test-notifications.ts",
+    "seo:copy": "tsx scripts/seo-phase1-copy.ts",
+    "test:seo": "cross-env NODE_OPTIONS=--conditions=react-server tsx scripts/test-seo.ts",
     "test:content": "cross-env NODE_OPTIONS=--conditions=react-server tsx scripts/test-content.ts",
     "seed:content": "cross-env NODE_OPTIONS=--conditions=react-server tsx scripts/seed-content.ts"
   },

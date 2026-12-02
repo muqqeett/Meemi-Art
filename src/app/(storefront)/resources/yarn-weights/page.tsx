@@ -4,15 +4,18 @@ import { LearnPage, LearnSection, LearnProse } from "@/components/content/learn-
 import { ReferenceTable } from "@/components/content/reference-table";
 import { RelatedPatterns } from "@/components/content/related-patterns";
 import { SUBSTITUTION_CHECKS, YARN_WEIGHTS, hookRangeLabel } from "@/lib/crochet/yarn-weights";
-import { resourceBySlug } from "@/lib/content/resources";
 import { learnMetadata } from "@/lib/content/seo";
 import { featuredProducts } from "@/lib/queries/content-links";
 
-const resource = resourceBySlug("yarn-weights")!;
-
 export const metadata = learnMetadata({
-  title: "Yarn weight guide for crochet — lace to jumbo",
-  description: resource.description,
+  // Title and description are the SEO copy as supplied, used verbatim. The title
+  // is `absolute` because it already ends in the brand — a plain string would
+  // have the root template append it a second time. The registry's own
+  // description is left alone: the Learn hub uses it as card copy, and a meta
+  // description and a card blurb are different jobs.
+  title: { absolute: "Crochet Yarn Weights Chart: Lace to Jumbo | Meemi Art" },
+  description:
+    "Crochet yarn weight chart from lace to jumbo, with the hook sizes each weight suits and how to swap one yarn for another.",
   path: "/resources/yarn-weights",
 });
 

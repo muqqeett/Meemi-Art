@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/brand/breadcrumbs";
 import { PdpGallery } from "@/components/product/pdp/pdp-gallery";
 import { PdpInfo } from "@/components/product/pdp/pdp-info";
@@ -29,6 +29,8 @@ import {
 import { getCurrentUser } from "@/lib/auth-guards";
 import { entityIds, siteConfig } from "@/lib/config";
 import { safeJsonLd } from "@/lib/json-ld";
+import { plainText, productMetaDescription, stripBrandSuffix, truncate } from "@/lib/seo/text";
+import { removedPageDestination } from "@/lib/seo/redirects";
 
 export async function generateStaticParams() {
   const products = await getAllProductSlugs();
@@ -47,11 +49,14 @@ export async function generateMetadata({
 
   // Admin-authored overrides win; otherwise metadata is derived from the record.
   const custom = product.seoTitle?.trim();
-  const baseTitle = custom || product.name;
-  const description =
-    product.seoDescription ??
-    product.shortDescription ??
-    product.description.slice(0, 155).trim();
+  // The name with any trailing "| Meemi Art" removed: the title template adds
+  // the brand, so a name that already carries it produced "… | Meemi Art |
+  // Meemi Art".
+  const baseTitle = custom || stripBrandSuffix(product.name);
+  // Plain single-line text. The fallback is the first 155 characters of the
+  // product description, which can be written in Unicode "bold" and contains
+  // raw line breaks — neither belongs in a search snippet.
+  const description = productMetaDescription(product);
 
   return {
     // An admin-authored SEO title is written complete, brand and all, so it is
@@ -82,7 +87,18 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const { slug } = await params;
   const product = await getProductBySlug(slug);
 
-  if (!product) notFound();
+  if (!product) {
+    // A product that was removed and has no successor goes to the shop instead
+    // of a 404 — but only while nothing is at the address, so restoring the
+    // product brings its page back. See `lib/seo/redirects.ts`.
+    const moved = removedPageDestination(`/products/${slug}`);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
+
+  // The name a visitor and a search engine should see: the product's own name,
+  // without a brand suffix the title template would otherwise double.
+  const displayName = stripBrandSuffix(product.name);
 
   const [related, popular] = await Promise.all([
     getRelatedProducts(product.id, product.categoryId, 5),
@@ -129,8 +145,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     "@type": "Product",
     "@id": `${productUrl}#product`,
     url: productUrl,
-    name: product.name,
-    description: product.shortDescription ?? product.description.slice(0, 300),
+    name: displayName,
+    // Same clean-up as the meta description: structured data is read by the
+    // same crawlers, and fake-bold letters are no more useful there.
+    description:
+      plainText(product.shortDescription) || truncate(plainText(product.description), 300),
     sku: product.sku,
     brand: { "@type": "Brand", name: siteConfig.name },
     category: product.category.name,
@@ -195,7 +214,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           items={[
             { label: "Shop", href: "/shop" },
             { label: product.category.name, href: `/c/${product.category.slug}` },
-            { label: product.name },
+            { label: displayName },
           ]}
         />
 
@@ -210,7 +229,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               // keep reading `product.images` above.
               videoUrl={product.videoUrl}
               productId={product.id}
-              productName={product.name}
+              productName={displayName}
               isWishlisted={product.isWishlisted}
             />
           </Reveal>
@@ -220,7 +239,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <div className="lg:col-start-2 lg:row-start-2" data-meemi-avoid>
             <PdpBuyBlock
               productId={product.id}
-              productName={product.name}
+              productName={displayName}
               isAvailable={product.isAvailable}
               isWishlisted={product.isWishlisted}
             />
@@ -229,14 +248,14 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <Reveal variant="in" onMount className="lg:col-start-2 lg:row-start-1">
             <PdpInfo
               brand={product.brand}
-              name={product.name}
+              name={displayName}
               categoryName={product.category.name}
               description={product.description}
               priceCents={product.priceCents}
               compareAtCents={product.compareAtCents}
               ratingAvg={product.ratingAvg}
               reviewCount={product.reviewCount}
-              productName={product.name}
+              productName={displayName}
               soldCount={soldCount}
               asset={product.asset}
               difficulty={product.difficulty}
@@ -249,7 +268,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               pattern is actually tagged with. */}
           <PdpLearn
             techniques={product.difficulty?.enabled ? product.difficulty.techniques : []}
-            productName={product.name}
+            productName={displayName}
           />
 
           <PdpProductRail
@@ -266,13 +285,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             viewerId={viewer?.id ?? null}
             verifiedReviewerIds={verifiedReviewerIds}
             productId={product.id}
-            productName={product.name}
+            productName={displayName}
             canReview={canReview}
             ownReview={ownReview}
           />
 
           {/* Renders nothing until an approved project has a public photo. */}
-          <PdpProjects productId={product.id} productName={product.name} />
+          <PdpProjects productId={product.id} productName={displayName} />
 
           <PdpProductRail
             title="Popular this week"

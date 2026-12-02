@@ -10,6 +10,7 @@ import { activePriceChip } from "@/components/category/price-chips";
 import { CategoryToolbar } from "@/components/category/category-toolbar";
 import { PlumPage } from "@/components/shop/plum-page-head";
 import { PaginationNav } from "@/components/shop/pagination-nav";
+import { removedPageDestination } from "@/lib/seo/redirects";
 import { ProductGrid } from "@/components/product/product-grid";
 import { PlumButtonLink } from "@/components/ui/plum-button";
 import { SORT_OPTIONS, siteConfig } from "@/lib/config";
@@ -164,7 +165,14 @@ export async function CategoryView({
   raw: RawSearchParams;
 }) {
   const lookup = await getCategoryPage(route.slug, route.sub);
-  if (lookup.status === "missing") notFound();
+  if (lookup.status === "missing") {
+    // A category that was removed goes to the shop rather than a 404 — but only
+    // while nothing is at the address, so restoring the category brings its
+    // page back. See `lib/seo/redirects.ts`.
+    const moved = removedPageDestination(pathFor(route));
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
   if (lookup.status === "redirect") {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(raw)) {

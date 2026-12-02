@@ -200,8 +200,8 @@ export default async function BeginnerGuidePage() {
               abbreviation dictionary
             </Link>{" "}
             and the{" "}
-            <Link href="/resources/reading-patterns" className="text-brand-700 underline underline-offset-4">
-              pattern notation reference
+            <Link href="/blog/how-to-read-a-crochet-pattern" className="text-brand-700 underline underline-offset-4">
+              guide to reading a crochet pattern
             </Link>
             . Between them they cover nearly everything that makes a pattern look
             impenetrable the first time you open one.

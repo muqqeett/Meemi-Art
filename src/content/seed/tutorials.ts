@@ -548,7 +548,7 @@ If you are matching two yarns for a colourwork piece, the [yarn weight guide](/r
 
 This is the hands-on companion to [how to read a crochet pattern, line by line](/blog/how-to-read-a-crochet-pattern). That article walks through a whole pattern as a document: the materials list, the gauge, the abbreviation key. This one does one thing instead — the arithmetic and punctuation inside a single round — and asks you to work a small example while you read it.
 
-If the abbreviations themselves are the sticking point, the [abbreviation dictionary](/resources/abbreviations) has them; the [pattern notation reference](/resources/reading-patterns) is the same material as this tutorial arranged for looking things up mid-project rather than reading through.`,
+If the abbreviations themselves are the sticking point, the [abbreviation dictionary](/resources/abbreviations) has them.`,
     steps: `## Separate the three numbers in a line
 
 A round typically carries three kinds of number, and they mean entirely different things.

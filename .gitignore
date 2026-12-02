@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Database dumps taken before destructive maintenance. Never commit customer data.
 /backups
+
+# seo copy-script backups (hold previous database values)
+/.seo-backups/

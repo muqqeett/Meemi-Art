@@ -5,15 +5,18 @@ import { ReferenceTable } from "@/components/content/reference-table";
 import { RelatedPatterns } from "@/components/content/related-patterns";
 import { HOOK_ANATOMY, HOOK_SIZES, HOOK_TABLE_NOTES, formatHookMm } from "@/lib/crochet/hooks";
 import { yarnWeightByNumber } from "@/lib/crochet/yarn-weights";
-import { resourceBySlug } from "@/lib/content/resources";
 import { learnMetadata } from "@/lib/content/seo";
 import { featuredProducts } from "@/lib/queries/content-links";
 
-const resource = resourceBySlug("hook-sizes")!;
-
 export const metadata = learnMetadata({
-  title: "Crochet hook sizes — mm, US and UK conversion chart",
-  description: resource.description,
+  // Title and description are the SEO copy as supplied, used verbatim. The title
+  // is `absolute` because it already ends in the brand — a plain string would
+  // have the root template append it a second time. The registry's own
+  // description is left alone: the Learn hub uses it as card copy, and a meta
+  // description and a card blurb are different jobs.
+  title: { absolute: "Crochet Hook Size Chart: mm, US and UK | Meemi Art" },
+  description:
+    "Crochet hook size chart with mm, US and UK conversions, plus the yarn each hook suits. A printable reference for beginners.",
   path: "/resources/hook-sizes",
 });
 

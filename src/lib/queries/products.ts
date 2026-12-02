@@ -489,3 +489,23 @@ export async function getAllProductSlugs() {
     orderBy: { createdAt: "desc" },
   });
 }
+
+/**
+ * Products a search engine should be told about.
+ *
+ * A product with no file behind it renders "This piece isn't available to
+ * buy" — see `isAvailable` in `getProductBySlug`. That is a page about
+ * nothing a visitor can have, so it does not belong in the sitemap. The
+ * category sitemap query already applies the same rule (`asset: { isNot: null }`)
+ * to the products it counts; this makes the product list agree with it.
+ *
+ * Separate from `getAllProductSlugs` on purpose: that one also feeds
+ * `generateStaticParams`, where listing an unavailable product is harmless.
+ */
+export async function getIndexableProductSlugs() {
+  return prisma.product.findMany({
+    where: { isActive: true, asset: { isNot: null } },
+    select: { slug: true, updatedAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+}

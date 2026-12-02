@@ -15,8 +15,14 @@ import { productsForTechniques } from "@/lib/queries/content-links";
 const resource = resourceBySlug("abbreviations")!;
 
 export const metadata = learnMetadata({
-  title: "Crochet abbreviations dictionary — US and UK terms",
-  description: resource.description,
+  // Title and description are the SEO copy as supplied, used verbatim. The title
+  // is `absolute` because it already ends in the brand — a plain string would
+  // have the root template append it a second time. The registry's own
+  // description is left alone: the Learn hub uses it as card copy, and a meta
+  // description and a card blurb are different jobs.
+  title: { absolute: "Crochet Abbreviations Chart: US and UK Terms | Meemi Art" },
+  description:
+    "Crochet abbreviations chart with US and UK terms explained, so you know exactly what each pattern line asks you to do.",
   path: "/resources/abbreviations",
 });
 
@@ -114,8 +120,8 @@ export default async function AbbreviationsPage() {
             brackets, asterisks and stitch counts that say how many times to
             repeat something and how many stitches you should have at the end of
             a round. Those are covered in the{" "}
-            <Link href="/resources/reading-patterns" className="text-brand-700 underline underline-offset-4">
-              pattern notation reference
+            <Link href="/blog/how-to-read-a-crochet-pattern" className="text-brand-700 underline underline-offset-4">
+              guide to reading a crochet pattern
             </Link>
             . If you are starting from nothing, the{" "}
             <Link href="/resources/beginner-guide" className="text-brand-700 underline underline-offset-4">

@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { MERGED_PAGES } from "./src/lib/seo/redirects";
+
 /**
  * Read once, here, so the security policy below cannot drift between what the
  * dev server needs and what production ships.
@@ -43,6 +45,13 @@ const nextConfig: NextConfig = {
       // The learning hub is /learn; /resources is where people guess, and the
       // individual references live beneath it.
       { source: "/resources", destination: "/learn", permanent: true },
+      // Duplicate pages merged into the stronger of the pair. The list lives in
+      // `lib/seo/redirects.ts` so the sitemap can exclude the same URLs.
+      ...MERGED_PAGES.map(({ from, to }) => ({
+        source: from,
+        destination: to,
+        permanent: true,
+      })),
     ];
   },
 

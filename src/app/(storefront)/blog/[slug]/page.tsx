@@ -15,6 +15,7 @@ import {
 import { plumButtonClass } from "@/components/ui/plum-button";
 import { ContentBlocks } from "@/components/content/content-blocks";
 import { RelatedPatterns } from "@/components/content/related-patterns";
+import { firstText } from "@/lib/seo/text";
 import { outline } from "@/lib/content/blocks";
 import { resourcePath } from "@/lib/content/resources";
 import { learnMetadata } from "@/lib/content/seo";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">) {
 
   return learnMetadata({
     title: article.seoTitle ?? article.title,
-    description: article.seoDescription ?? article.excerpt,
+    description: firstText(article.seoDescription, article.excerpt),
     path: `/blog/${article.slug}`,
     type: "article",
     image: article.coverImageUrl ? { url: article.coverImageUrl, alt: article.coverImageAlt ?? article.title } : null,

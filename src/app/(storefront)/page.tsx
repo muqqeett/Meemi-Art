@@ -8,13 +8,14 @@ import { GuidesBand } from "@/components/home/plum/guides-band";
 import { getCategoriesWithListedCounts } from "@/lib/queries/categories";
 import { getNewArrivals } from "@/lib/queries/products";
 import { isAssistantConfigured } from "@/lib/ai/client";
-import { siteConfig } from "@/lib/config";
 
 export const metadata: Metadata = {
   // `absolute` bypasses the "%s | Meemi Art" template, which would otherwise
-  // repeat the brand name twice in the homepage title.
-  title: { absolute: `${siteConfig.name} — ${siteConfig.tagline}` },
-  description: siteConfig.description,
+  // repeat the brand name twice in the homepage title. Title and description
+  // are the SEO copy as supplied, used verbatim.
+  title: { absolute: "Crochet Patterns for Beginners | Meemi Art" },
+  description:
+    "Easy crochet patterns with photos for every round, test-crocheted before they go live. Christmas, dog and beginner patterns with instant PDF download.",
   alternates: { canonical: "/" },
 };
 
@@ -29,8 +30,9 @@ export const metadata: Metadata = {
  * five category tiles are the one fixed element — they are the design's
  * required categories — and an unstocked one says so instead of being hidden.
  *
- * The metadata above is untouched, and so is the canonical: this changes what
- * the page looks like, not what it says about itself to a search engine.
+ * The canonical is unchanged. The title, description and H1 were rewritten
+ * separately, in the SEO pass of 3 December 2026 — see `PlumHero` for how the
+ * heading moved without the hero changing shape.
  */
 export default async function HomePage() {
   // The five category tiles are fixed by the design. CategoryTiles pairs each

@@ -183,7 +183,7 @@ None of these require skill you do not already have. Reading a pattern is a habi
 
 ## Where to go next
 
-Keep the [pattern notation reference](/resources/reading-patterns) open while you work — it is the same material as this article, arranged for looking things up rather than reading through. The [abbreviation dictionary](/resources/abbreviations) covers the shorthand itself, including the US and UK stitches that share names.
+Keep the [abbreviation dictionary](/resources/abbreviations) open while you work — it covers the shorthand itself, including the US and UK stitches that share names.
 
 Our own [crochet patterns](/shop) each say on the product page which terms they use — some are US, some are UK with a conversion chart included — along with the hook and yarn they were worked in. That is the first check in this article, answered before you buy.`,
   },
@@ -395,6 +395,6 @@ Skip, until a pattern makes you care: cable and post stitches (\`FPdc\`, \`BPdc\
 
 ## Where to go next
 
-The [abbreviation dictionary](/resources/abbreviations) has the full list with US and UK differences marked, and the [pattern notation reference](/resources/reading-patterns) covers the punctuation — brackets, asterisks, stitch counts — that sits around the abbreviations. If you want to see all of it working together on a real pattern, [how to read a crochet pattern](/blog/how-to-read-a-crochet-pattern) reads one line by line.`,
+The [abbreviation dictionary](/resources/abbreviations) has the full list with US and UK differences marked. If you want to see the punctuation around the abbreviations — brackets, asterisks, stitch counts — working together on a real pattern, [how to read a crochet pattern](/blog/how-to-read-a-crochet-pattern) reads one line by line.`,
   },
 ];

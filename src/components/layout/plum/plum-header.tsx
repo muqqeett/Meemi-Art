@@ -13,6 +13,8 @@ import { getCartCount } from "@/lib/cart/cart-service";
 import { getShopMenuCategories } from "@/lib/queries/categories";
 import { getShopMenuHighlights } from "@/lib/queries/products";
 import { mainNav } from "@/lib/config";
+import { marketplaceProfiles } from "@/lib/social";
+import { HeaderProfileLinks } from "@/components/layout/plum/plum-profile-links";
 
 /**
  * Plum Studio header — Figma "Header" (15:310).
@@ -52,6 +54,10 @@ export async function PlumHeader() {
     .filter((category) => category.count > 0)
     .map((category) => category.slug);
 
+  // Etsy and Pinterest. Empty until the owner supplies real URLs, in which case
+  // nothing is drawn anywhere (see `lib/social.ts`).
+  const profiles = marketplaceProfiles();
+
   const links = NAV_HREFS.map((href) => mainNav.find((item) => item.href === href)).filter(
     (item): item is (typeof mainNav)[number] => Boolean(item),
   );
@@ -71,6 +77,7 @@ export async function PlumHeader() {
             <PlumMobileMenu
               categories={menuCategories}
               user={user ? { name: user.name, email: user.email } : null}
+              profiles={profiles}
             />
           </div>
 
@@ -118,6 +125,8 @@ export async function PlumHeader() {
             >
               <Heart className="size-6" aria-hidden />
             </Link>
+
+            <HeaderProfileLinks profiles={profiles} />
 
             <CartButton serverCount={cartCount} variant="plum" />
           </div>

@@ -15,8 +15,7 @@ export type ResourceSlug =
   | "abbreviations"
   | "hook-sizes"
   | "yarn-weights"
-  | "beginner-guide"
-  | "reading-patterns";
+  | "beginner-guide";
 
 export type Resource = {
   slug: ResourceSlug;
@@ -31,6 +30,13 @@ export type Resource = {
   teaches: string[];
 };
 
+/**
+ * There is no "reading-patterns" resource any more. It duplicated the article
+ * at `/blog/how-to-read-a-crochet-pattern`, which covers the same ground in
+ * more than twice the words, so `/resources/reading-patterns` now redirects
+ * there — see `lib/seo/redirects.ts`. The old page is in git history if any of
+ * it is worth folding into the article.
+ */
 export const RESOURCES: Resource[] = [
   {
     slug: "beginner-guide",
@@ -40,15 +46,6 @@ export const RESOURCES: Resource[] = [
       "What you need to start crocheting, how to choose a hook and yarn, the first stitches to learn, and the mistakes that trip most people up in week one.",
     audience: "Anyone who has never held a hook, or who started once and stopped.",
     teaches: ["chain", "single-crochet", "working-in-rows"],
-  },
-  {
-    slug: "reading-patterns",
-    title: "Crochet pattern notation reference",
-    shortTitle: "Pattern notation",
-    description:
-      "What the brackets, asterisks, repeats and stitch counts in a crochet pattern mean, in one place you can check mid-project.",
-    audience: "Anyone holding a pattern and unsure what a line is asking for.",
-    teaches: ["reading-charts", "multiple-sizes"],
   },
   {
     slug: "abbreviations",
