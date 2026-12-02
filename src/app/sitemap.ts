@@ -5,6 +5,7 @@ import { getCategorySitemapPaths } from "@/lib/queries/categories";
 import { siteConfig } from "@/lib/config";
 import { LAST_UPDATED as LEGAL_UPDATED, PRIVACY_LAST_UPDATED } from "@/lib/legal";
 import { RESOURCES, resourcePath } from "@/lib/content/resources";
+import { livePages } from "@/lib/content/crochet-top-guides";
 import { isMergedAway } from "@/lib/seo/redirects";
 import { getPublishedArticleSlugs, getTopicSlugs } from "@/lib/queries/articles";
 import { getPublishedTutorialSlugs } from "@/lib/queries/tutorials";
@@ -205,6 +206,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    // The crochet-top pages the owner has approved, one at a time. A draft page is
+    // `noindex` and is left out here until its `status` is set to "live".
+    ...livePages().map((page) => ({
+      url: `${base}${page.path}`,
+      lastModified: page.updated ? day(page.updated) : undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...categories.map((category) => ({
       url: `${base}${category.path}`,
       lastModified: category.updatedAt,

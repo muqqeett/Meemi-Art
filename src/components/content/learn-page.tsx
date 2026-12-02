@@ -26,7 +26,7 @@ export function LearnPage({
 }: {
   eyebrow: string;
   title: string;
-  intro: string;
+  intro: ReactNode;
   crumbs: Crumb[];
   /** Section headings, rendered as an "on this page" list. */
   contents?: string[];

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { LearnPage, LearnSection, LearnProse } from "@/components/content/learn-page";
@@ -48,6 +49,16 @@ export default async function HookSizesPage() {
         title="Conversion chart"
         lead="Millimetres are the real measurement — the diameter of the shaft, which is what decides the size of your stitches. Everything else is a naming convention."
       >
+        {/* The owner's chart image. The full table below is the same information as
+            text, in more detail, for readers and for search engines. */}
+        <Image
+          src="/learn/crochet-tops/hook-size-chart.png"
+          width={1200}
+          height={1444}
+          alt="Crochet hook size chart: US sizes B-1 (2.25 mm) to K-10½ (6.5 mm) with metric equivalents"
+          sizes="(min-width: 1024px) 480px, 90vw"
+          className="h-auto w-full max-w-md rounded-[16px] border border-pl-line"
+        />
         <ReferenceTable
           caption="Crochet hook sizes in millimetres with US and old UK equivalents"
           columns={[

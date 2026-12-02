@@ -82,6 +82,12 @@ export const siteConfig = {
     pinterest: "",
     facebook: "",
   },
+  /**
+   * The Etsy listing behind the "Get the PDF on Etsy" button on the free top
+   * pattern. Empty until the owner supplies it; the page then shows a visible
+   * placeholder instead of a button, never a dead link.
+   */
+  crochetTopPdfUrl: "",
 } as const;
 
 /**
