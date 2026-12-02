@@ -107,6 +107,13 @@ check("lookalike host is rejected", marketplaceProfiles({ etsy: "https://etsy.co
 check("javascript: is rejected", marketplaceProfiles({ pinterest: "javascript:alert(1)" }).length === 0);
 check("regional Pinterest host is accepted", marketplaceProfiles({ pinterest: "https://uk.pinterest.com/meemiart/" }).length === 1 || marketplaceProfiles({ pinterest: "https://www.pinterest.co.uk/meemiart/" }).length === 1);
 
+console.log("profile links");
+const live = marketplaceProfiles();
+check("Etsy and Pinterest are switched on, Etsy first", live.map((p) => p.id).join() === "etsy,pinterest", live.map((p) => p.id).join());
+check("they point at the shop and the profile", live[0]?.href === "https://www.etsy.com/shop/MeemiArt" && live[1]?.href === "https://www.pinterest.com/MeemiArt/");
+const contactSrc = readFileSync("src/app/(storefront)/contact/page.tsx", "utf8");
+check("the contact description carries the reply time", contactSrc.includes("We reply within 2 working days.") && !contactSrc.includes("[Add reply time"));
+
 console.log("inline parser");
 check("plain text is one token", parseInline("hello").length === 1);
 check("a link is a link", parseInline("see [guide](/x) now").some((t) => t.kind === "link" && t.href === "/x"));
@@ -220,6 +227,11 @@ check("the yarn page carries the chart and its gauge column", yarnPage.includes(
 
 console.log("source checks");
 const hero = readFileSync("src/components/home/plum/plum-hero.tsx", "utf8");
+const guidePage = readFileSync("src/components/content/crochet-top-guide.tsx", "utf8");
+check("the Get-the-PDF section needs a configured link", guidePage.includes("guide.pdfCta && siteConfig.crochetTopPdfUrl"));
+check("no placeholder text stands in for the PDF button", !guidePage.includes("link to come"));
+const configSrc = readFileSync("src/lib/config.ts", "utf8");
+check("the PDF link is empty until the listing exists", configSrc.includes('crochetTopPdfUrl: ""'));
 check("hero has exactly one h1", (hero.match(/<h1(?![0-9])/g) ?? []).length === 1);
 check("hero h1 is the specified text", /Easy crochet patterns for beginners\s*<\/h1>/.test(hero));
 const footer = readFileSync("src/components/layout/plum/plum-footer.tsx", "utf8");

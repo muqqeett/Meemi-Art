@@ -269,20 +269,14 @@ export function CrochetTopGuidePage({ guide }: { guide: CrochetTopGuide }) {
           </LearnSection>
         )}
 
-        {guide.pdfCta && (
+        {/* Hidden, heading and all, until the Etsy listing exists: a section selling a
+            PDF with no way to buy it would be worse than no section. */}
+        {guide.pdfCta && siteConfig.crochetTopPdfUrl && (
           <LearnSection title={guide.pdfCta.heading}>
             <LearnProse>
               <p>{guide.pdfCta.text}</p>
             </LearnProse>
-            {siteConfig.crochetTopPdfUrl ? (
-              <EtsyPdfLink href={siteConfig.crochetTopPdfUrl} label="Get the PDF on Etsy" />
-            ) : (
-              <p className="text-sm">
-                <mark className="rounded-sm bg-amber-100 px-1 font-medium text-amber-950 dark:bg-amber-900/40 dark:text-amber-100">
-                  [Get the PDF on Etsy: link to come]
-                </mark>
-              </p>
-            )}
+            <EtsyPdfLink href={siteConfig.crochetTopPdfUrl} label="Get the PDF on Etsy" />
           </LearnSection>
         )}
 

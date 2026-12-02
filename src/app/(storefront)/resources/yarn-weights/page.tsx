@@ -99,6 +99,14 @@ export default async function YarnWeightsPage() {
             </div>
           ))}
         </dl>
+        <Image
+          src="/learn/crochet-tops/book/yarn-thickness-comparison.webp"
+          width={1200}
+          height={927}
+          alt="Yarn strands from thinner to thicker"
+          sizes="(min-width: 1024px) 480px, 90vw"
+          className="h-auto w-full max-w-md rounded-[16px] border border-pl-line"
+        />
       </LearnSection>
 
       <LearnSection

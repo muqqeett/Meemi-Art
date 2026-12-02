@@ -142,6 +142,14 @@ export default async function HookSizesPage() {
       </LearnSection>
 
       <LearnSection title="The parts of a hook">
+        <Image
+          src="/learn/crochet-tops/book/crochet-hook-anatomy.webp"
+          width={1200}
+          height={501}
+          alt="Parts of a crochet hook: tip, throat, shaft, thumb rest and handle"
+          sizes="(min-width: 1024px) 480px, 90vw"
+          className="h-auto w-full max-w-md rounded-[16px] border border-pl-line"
+        />
         <dl className="divide-y divide-border/70 border-t border-border">
           {HOOK_ANATOMY.map((part) => (
             <div key={part.part} className="grid gap-1 py-3.5 sm:grid-cols-[8rem_1fr] sm:gap-6">
@@ -158,6 +166,14 @@ export default async function HookSizesPage() {
             correct — it is worth trying both before buying a set.
           </p>
         </LearnProse>
+        <Image
+          src="/learn/crochet-tops/book/holding-the-hook.webp"
+          width={1128}
+          height={1394}
+          alt="Pencil grip and knife grip for holding a crochet hook"
+          sizes="(min-width: 1024px) 480px, 90vw"
+          className="h-auto w-full max-w-xs rounded-[16px] border border-pl-line"
+        />
       </LearnSection>
 
       <LearnSection title="When to change hook size">

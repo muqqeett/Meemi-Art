@@ -16,6 +16,7 @@
  *   npm run seo:copy                 dry run — prints every change, writes nothing
  *   npm run seo:copy -- --apply      backs up the current values, then writes
  *   npm run seo:copy -- --only <slug>[,<slug>] [--apply]   limit either to those rows
+ *   npm run seo:copy -- --include-held   also consider rows the owner has not approved
  *
  * A dry run is the default and `--apply` is the only way to write. Each run
  * with `--apply` first saves the values it is about to replace to
@@ -40,8 +41,12 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-type ProductCopy = { slug: string; name: string; seoTitle: string; seoDescription: string };
-type ArticleCopy = { slug: string; title: string; seoTitle: string; seoDescription: string };
+/**
+ * `held` rows are in the owner's copy but not approved yet. They are skipped
+ * (and named in the output) unless `--include-held` is passed.
+ */
+type ProductCopy = { slug: string; name: string; seoTitle: string; seoDescription: string; held?: boolean };
+type ArticleCopy = { slug: string; title: string; seoTitle: string; seoDescription: string; held?: boolean };
 
 const PRODUCTS: ProductCopy[] = [
   {
@@ -52,6 +57,9 @@ const PRODUCTS: ProductCopy[] = [
       "Easy crochet dog coat pattern PDF with sizing and photo steps. Make a warm wrap sweater for your dog. Instant download.",
   },
   {
+    // Held back by the owner on 3 December 2026 (the page already hides the
+    // trailing brand in its name, and the stored name may feed Paddle or admin).
+    held: true,
     slug: "crochet-christmas-ornament-pattern-bundle-pdf-meemi-art",
     name: "Crochet Christmas Ornament Pattern Bundle PDF",
     seoTitle: "Crochet Christmas Ornament Pattern Bundle PDF | Meemi Art",
@@ -62,6 +70,8 @@ const PRODUCTS: ProductCopy[] = [
 
 const ARTICLES: ArticleCopy[] = [
   {
+    // Held back by the owner on 3 December 2026.
+    held: true,
     slug: "how-to-crochet-magic-ring",
     title: "How to Crochet a Magic Ring",
     // No brand: the site template adds " | Meemi Art".
@@ -71,18 +81,56 @@ const ARTICLES: ArticleCopy[] = [
   },
 ];
 
+/**
+ * Diagrams inserted into an article body. The body is a list of typed blocks
+ * (see `lib/content/blocks.ts`); an image block is the same shape the editor
+ * saves. The block goes straight after the first diagram that follows the named
+ * heading, and a body that already holds the image is left alone, so a re-run
+ * changes nothing.
+ */
+const ARTICLE_IMAGES: {
+  slug: string;
+  afterHeading: string;
+  image: { type: "image"; url: string; alt: string; width: number; height: number };
+}[] = [
+  {
+    slug: "how-to-crochet-magic-ring",
+    afterHeading: "How to crochet a magic ring, step by step",
+    image: {
+      type: "image",
+      url: "/learn/crochet-tops/book/magic-ring-steps.webp",
+      alt: "Four steps for making a magic ring",
+      width: 1200,
+      height: 1200,
+    },
+  },
+];
+
+type Block = { type: string; text?: string; url?: string };
+
+function withImage(body: Block[], afterHeading: string, image: Block) {
+  if (body.some((block) => block.type === "image" && block.url === image.url)) return null;
+  const heading = body.findIndex((block) => block.type === "heading" && block.text === afterHeading);
+  if (heading === -1) throw new Error(`Heading not found: ${afterHeading}`);
+  let at = heading;
+  for (let i = heading + 1; i < body.length && (body[i].type === "diagram" || body[i].type === "image"); i += 1) at = i;
+  return { next: [...body.slice(0, at + 1), image, ...body.slice(at + 1)], at: at + 1 };
+}
+
 const apply = process.argv.includes("--apply");
+const includeHeld = process.argv.includes("--include-held");
 const restoreIndex = process.argv.indexOf("--restore");
 // `--only slug[,slug]` limits a run to those rows, so approved changes can go
 // out without the ones still under review.
 const onlyIndex = process.argv.indexOf("--only");
 const only = onlyIndex === -1 ? null : (process.argv[onlyIndex + 1] ?? "").split(",").filter(Boolean);
 
-type Change = { table: "product" | "article"; slug: string; before: Record<string, string | null>; after: Record<string, string> };
+type Values = Record<string, unknown>;
+type Change = { table: "product" | "article"; slug: string; before: Values; after: Values };
 
 function diff(current: Record<string, string | null>, wanted: Record<string, string>) {
-  const before: Record<string, string | null> = {};
-  const after: Record<string, string> = {};
+  const before: Values = {};
+  const after: Values = {};
   for (const [key, value] of Object.entries(wanted)) {
     if (current[key] !== value) {
       before[key] = current[key];
@@ -96,7 +144,11 @@ async function plan(): Promise<{ changes: Change[]; missing: string[] }> {
   const changes: Change[] = [];
   const missing: string[] = [];
 
-  for (const { slug, ...wanted } of PRODUCTS) {
+  for (const { slug, held, ...wanted } of PRODUCTS) {
+    if (held && !includeHeld) {
+      console.log(`HELD (skipped): product ${slug}`);
+      continue;
+    }
     const row = await prisma.product.findUnique({
       where: { slug },
       select: { name: true, seoTitle: true, seoDescription: true },
@@ -109,7 +161,11 @@ async function plan(): Promise<{ changes: Change[]; missing: string[] }> {
     if (Object.keys(after).length) changes.push({ table: "product", slug, before, after });
   }
 
-  for (const { slug, ...wanted } of ARTICLES) {
+  for (const { slug, held, ...wanted } of ARTICLES) {
+    if (held && !includeHeld) {
+      console.log(`HELD (skipped): article ${slug}`);
+      continue;
+    }
     const row = await prisma.article.findUnique({
       where: { slug },
       select: { title: true, seoTitle: true, seoDescription: true },
@@ -122,14 +178,26 @@ async function plan(): Promise<{ changes: Change[]; missing: string[] }> {
     if (Object.keys(after).length) changes.push({ table: "article", slug, before, after });
   }
 
+  for (const { slug, afterHeading, image } of ARTICLE_IMAGES) {
+    const row = await prisma.article.findUnique({ where: { slug }, select: { body: true } });
+    if (!row) {
+      missing.push(`article ${slug}`);
+      continue;
+    }
+    const result = withImage(row.body as Block[], afterHeading, image);
+    if (result) {
+      changes.push({ table: "article", slug, before: { body: row.body }, after: { body: result.next } });
+    }
+  }
+
   return { changes, missing };
 }
 
-async function write(table: Change["table"], slug: string, data: Record<string, string | null>) {
+async function write(table: Change["table"], slug: string, data: Values) {
   // `undefined` would mean "leave alone" to Prisma; every value here is a real
   // string or an intentional null from a restore.
-  if (table === "product") await prisma.product.update({ where: { slug }, data });
-  else await prisma.article.update({ where: { slug }, data });
+  if (table === "product") await prisma.product.update({ where: { slug }, data: data as never });
+  else await prisma.article.update({ where: { slug }, data: data as never });
 }
 
 async function restore(file: string) {
@@ -160,6 +228,17 @@ async function main() {
     console.log(`\n${change.table} ${change.slug}`);
     for (const key of Object.keys(change.after)) {
       console.log(`  ${key}`);
+      if (key === "body") {
+        // The body is long: show what is added, and where, not the whole thing.
+        const before = change.before.body as Block[];
+        const after = change.after.body as Block[];
+        const inserted = after.findIndex((block, i) => JSON.stringify(block) !== JSON.stringify(before[i]));
+        console.log(`    blocks: ${before.length} -> ${after.length}`);
+        console.log(`    inserted at block ${inserted}: ${JSON.stringify(after[inserted])}`);
+        console.log(`    before it: ${JSON.stringify(after[inserted - 1])}`);
+        console.log(`    after it:  ${JSON.stringify(after[inserted + 1]).slice(0, 160)}`);
+        continue;
+      }
       console.log(`    now:  ${JSON.stringify(change.before[key])}`);
       console.log(`    new:  ${JSON.stringify(change.after[key])}`);
     }

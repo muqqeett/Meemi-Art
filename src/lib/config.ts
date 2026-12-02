@@ -78,8 +78,8 @@ export const siteConfig = {
     // The Etsy shop and the Pinterest profile are the two places this site
     // sends people. Both are shown in the header and footer once a URL is set —
     // see `lib/social.ts`, which also refuses a URL on the wrong host.
-    etsy: "",
-    pinterest: "",
+    etsy: "https://www.etsy.com/shop/MeemiArt",
+    pinterest: "https://www.pinterest.com/MeemiArt/",
     facebook: "",
   },
   /**

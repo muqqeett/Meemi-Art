@@ -5,17 +5,14 @@ import { Download, FileText, HelpCircle, RotateCcw } from "lucide-react";
 import { Breadcrumbs } from "@/components/brand/breadcrumbs";
 import { siteConfig } from "@/lib/config";
 
-// Held back: the supplied meta description ends in a placeholder for the reply
-// time ("[Add reply time.]"), and that value has not been given. A literal
-// bracket in a search snippet is worse than the description below, so the
-// description stays as it was until the owner supplies the time. The title is
-// the supplied copy and is applied now.
+// The supplied copy, with the reply time the owner gave on 3 December 2026 in
+// place of the placeholder that was in the original.
 const CONTACT_TITLE = "Contact Meemi Art | Pattern Questions and Orders";
 
 export const metadata: Metadata = {
   // `absolute`: the title already ends in the brand.
   title: { absolute: CONTACT_TITLE },
-  description: `Get in touch with ${siteConfig.name} about an order, a download or anything else.`,
+  description: `Questions about a pattern or an order? Write to ${siteConfig.email}. We reply within 2 working days.`,
   alternates: { canonical: "/contact" },
   openGraph: {
     siteName: siteConfig.name,
