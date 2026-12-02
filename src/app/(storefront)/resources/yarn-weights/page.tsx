@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import Image from "next/image";
+
 import { LearnPage, LearnSection, LearnProse } from "@/components/content/learn-page";
 import { ReferenceTable } from "@/components/content/reference-table";
 import { RelatedPatterns } from "@/components/content/related-patterns";
@@ -47,6 +49,14 @@ export default async function YarnWeightsPage() {
         title="The eight standard weights"
         lead="The numbers come from the Craft Yarn Council and appear on many yarn labels inside a small skein symbol. The hook ranges are their crochet recommendations — a starting point, not a rule."
       >
+        <Image
+          src="/learn/crochet-tops/yarn-weight-chart.png"
+          width={1200}
+          height={1192}
+          alt="Yarn weight chart for crochet: weights 0 to 7 with names, single crochet stitches per 4 inches and recommended hooks"
+          sizes="(min-width: 1024px) 480px, 90vw"
+          className="h-auto w-full max-w-md rounded-[16px] border border-pl-line"
+        />
         <ReferenceTable
           caption="Standard yarn weight categories with names and recommended crochet hook ranges"
           columns={[
@@ -54,6 +64,7 @@ export default async function YarnWeightsPage() {
             { label: "Category" },
             { label: "Also called" },
             { label: "Hook range", numeric: true },
+            { label: "Stitches per 4 in", numeric: true },
             { label: "Typical projects" },
           ]}
         >
@@ -63,10 +74,15 @@ export default async function YarnWeightsPage() {
               <td className="py-2.5 pr-4 text-foreground">{weight.name}</td>
               <td className="text-body py-2.5 pr-4">{weight.alsoCalled.join(", ")}</td>
               <td className="text-body py-2.5 pr-4 tabular-nums">{hookRangeLabel(weight)}</td>
+              <td className="text-body py-2.5 pr-4 tabular-nums">{weight.crochetGauge}</td>
               <td className="text-body py-2.5 pr-4">{weight.typicalProjects}</td>
             </tr>
           ))}
         </ReferenceTable>
+        <p className="text-body max-w-2xl text-xs leading-relaxed">
+          Stitches per 4 inches (10 cm) are single crochet; lace is measured in double crochet (dc).
+          Ranges are guidelines.
+        </p>
       </LearnSection>
 
       <LearnSection title="What each weight is like to work with">

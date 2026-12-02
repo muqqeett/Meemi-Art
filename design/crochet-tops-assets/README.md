@@ -28,8 +28,8 @@ All covers are decorative on the page (alt=""). Use the alt text below only wher
 ## charts/ (informative images, need alt text)
 | File | Page | Alt text |
 |---|---|---|
-| hook-size-chart | /resources/hook-sizes | Crochet hook size chart: US sizes B-1 (2.25 mm) to K-10½ (6.5 mm) with metric equivalents |
-| yarn-weight-chart | /resources/yarn-weights and /resources/best-yarn-crochet-tops | Yarn weight chart: weights 0 to 6 with names, stitches per 4 inches and typical hook sizes |
+| hook-size-chart | /resources/hook-sizes | Crochet hook size chart: US sizes B-1 (2.25 mm) to K-10½ (6.5 mm) with metric equivalents and matching yarn weights |
+| yarn-weight-chart | /resources/yarn-weights and /resources/best-yarn-crochet-tops | Yarn weight chart for crochet: weights 0 to 7 with names, single crochet stitches per 4 inches and recommended hooks |
 
 Also put the chart data in an HTML table on the page, so search engines and AI tools can read it.
 

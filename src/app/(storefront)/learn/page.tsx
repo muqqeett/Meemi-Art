@@ -9,6 +9,7 @@ import {
   PlumTabTrack,
 } from "@/components/content/plum";
 import { plumButtonClass } from "@/components/ui/plum-button";
+import { liveGuides } from "@/lib/content/crochet-top-guides";
 import { RESOURCES, resourcePath } from "@/lib/content/resources";
 import { learnMetadata } from "@/lib/content/seo";
 import { recentArticles } from "@/lib/queries/articles";
@@ -86,6 +87,23 @@ export default async function LearnPage() {
                   </span>
                   <span className="mt-2 block text-[13px] leading-[18px] font-medium text-pl-muted">
                     <span className="font-bold text-pl-text">Useful if:</span> {resource.audience}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {/* Crochet-top guides the owner has approved, one card each as they go live. */}
+            {liveGuides().map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={guide.path}
+                  className="pl-focus group flex h-full flex-col gap-1.5 rounded-[20px] bg-pl-subtle p-5 transition-colors hover:bg-plum-100"
+                >
+                  <span className="pl-eyebrow">{guide.eyebrow}</span>
+                  <span className="pl-h3 block group-hover:underline group-hover:underline-offset-4">
+                    {guide.h1}
+                  </span>
+                  <span className="block flex-1 text-sm leading-[22px] text-pl-muted">
+                    {guide.metaDescription}
                   </span>
                 </Link>
               </li>

@@ -20,6 +20,8 @@ import { guideJsonLd } from "../src/lib/seo/guide-schema";
 import {
   CROCHET_TOP_GUIDES,
   CROCHET_TOP_PAGES,
+  draftPaths,
+  livePages,
   openPlaceholders,
 } from "../src/lib/content/crochet-top-guides";
 import { crochetTopMetadata } from "../src/lib/content/crochet-top-seo";
@@ -118,10 +120,12 @@ check("two placeholders in one line", placeholdersIn("[A] and [B]").length === 2
 console.log("crochet top pages");
 check("eight pages", CROCHET_TOP_PAGES.length === 8);
 check("approval order starts with the main page, then the hub", CROCHET_TOP_PAGES[0].path === "/resources/crochet-top-pattern" && CROCHET_TOP_PAGES[1].path === "/c/crochet-tops");
-check("every page is a draft until approved", CROCHET_TOP_PAGES.every((p) => p.status === "draft"));
+const liveNow = CROCHET_TOP_PAGES.filter((p) => p.status === "live").map((p) => p.path);
+check("only the approved page is live", liveNow.join() === "/resources/crochet-tank-vs-crop-vs-halter-top", liveNow.join());
+check("the approved page has today's date", CROCHET_TOP_PAGES.find((p) => p.status === "live")?.updated === "2026-12-03");
 check(
   "every draft is noindex and nofollow",
-  CROCHET_TOP_PAGES.every((p) => {
+  CROCHET_TOP_PAGES.filter((p) => p.status === "draft").every((p) => {
     const robots = crochetTopMetadata(p).robots as { index?: boolean; follow?: boolean } | undefined;
     return robots?.index === false && robots?.follow === false;
   }),
@@ -131,7 +135,18 @@ check("a live page would be indexable", (() => {
   return crochetTopMetadata(live).robots === undefined;
 })());
 check("no page is in the learn registry", CROCHET_TOP_PAGES.every((p) => !RESOURCES.some((r) => p.path.endsWith(r.slug))));
-check("a live page may not still hold a placeholder", CROCHET_TOP_PAGES.every((p) => p.status !== "live" || openPlaceholders(p).length === 0));
+check(
+  "a live page holds only placeholders the owner approved",
+  CROCHET_TOP_PAGES.every(
+    (p) => p.status !== "live" || openPlaceholders(p).every((text) => (p.approvedPlaceholders ?? []).includes(text)),
+  ),
+  CROCHET_TOP_PAGES.filter((p) => p.status === "live").flatMap((p) => openPlaceholders(p)).join(),
+);
+check("a draft page approves no placeholders", CROCHET_TOP_PAGES.every((p) => p.status === "live" || !p.approvedPlaceholders?.length));
+check("the live page is in the sitemap list, drafts are not", livePages().length === 1 && !draftPaths().has(livePages()[0].path) && draftPaths().size === 7);
+const tankLd = guideJsonLd(CROCHET_TOP_GUIDES.find((g) => g.slug === "crochet-tank-vs-crop-vs-halter-top")!);
+check("the live page carries its date in Article data", tankLd.article.dateModified === "2026-12-03");
+check("the live page names no author while the byline is a placeholder", !("author" in tankLd.article));
 check("a live page must have an updated date", CROCHET_TOP_PAGES.every((p) => p.status !== "live" || Boolean(p.updated)));
 check("titles end in the brand", CROCHET_TOP_PAGES.every((p) => p.seoTitle.endsWith("| Meemi Art")));
 const plus = CROCHET_TOP_GUIDES.find((g) => g.slug === "plus-size-crochet-top-guide")!;
@@ -168,7 +183,9 @@ check(
 );
 check("every image is under 200 KB", images.every((i) => statSync(dir + i.file).size < 200 * 1024));
 check("covers are decorative on the page and described for sharing", CROCHET_TOP_PAGES.every((p) => p.cover.alt.length > 0));
-check("the yarn weight chart is not published", !existsSync(dir + "yarn-weight-chart.png"));
+check("the corrected yarn weight chart is published", existsSync(dir + "yarn-weight-chart.png") && statSync(dir + "yarn-weight-chart.png").size < 200 * 1024);
+const yarnPage = readFileSync("src/app/(storefront)/resources/yarn-weights/page.tsx", "utf8");
+check("the yarn page carries the chart and its gauge column", yarnPage.includes("yarn-weight-chart.png") && yarnPage.includes("crochetGauge"));
 
 console.log("source checks");
 const hero = readFileSync("src/components/home/plum/plum-hero.tsx", "utf8");

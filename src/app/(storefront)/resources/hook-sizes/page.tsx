@@ -55,7 +55,7 @@ export default async function HookSizesPage() {
           src="/learn/crochet-tops/hook-size-chart.png"
           width={1200}
           height={1444}
-          alt="Crochet hook size chart: US sizes B-1 (2.25 mm) to K-10½ (6.5 mm) with metric equivalents"
+          alt="Crochet hook size chart: US sizes B-1 (2.25 mm) to K-10½ (6.5 mm) with metric equivalents and matching yarn weights"
           sizes="(min-width: 1024px) 480px, 90vw"
           className="h-auto w-full max-w-md rounded-[16px] border border-pl-line"
         />

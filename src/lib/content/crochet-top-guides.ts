@@ -12,6 +12,7 @@
  * publishes that page alone, which is how the owner approves them in order.
  * `scripts/test-seo.ts` refuses a `live` page that still has a placeholder.
  */
+import { YARN_WEIGHTS, hookRangeLabel } from "@/lib/crochet/yarn-weights";
 import { placeholdersIn } from "@/lib/seo/inline";
 
 export type PageStatus = "draft" | "live";
@@ -58,6 +59,12 @@ type PageBase = {
   status: PageStatus;
   /** ISO date (YYYY-MM-DD) the page was last changed. Required once live. */
   updated?: string;
+  /**
+   * Placeholders the owner has explicitly approved shipping while live, written
+   * exactly as they appear. Anything else still open keeps a page from going
+   * live (see `scripts/test-seo.ts`).
+   */
+  approvedPlaceholders?: string[];
 };
 
 export type CrochetTopGuide = PageBase & {
@@ -321,11 +328,15 @@ export const CROCHET_TOP_GUIDES: CrochetTopGuide[] = [
     path: TANK,
     seoTitle: `Crochet Tank Top vs Crop Top vs Halter Top: Which to Make First | Meemi Art`,
     metaDescription: `Tank, crop or halter? Compare the three crochet tops by difficulty, fit and yarn, and pick the best first summer project.`,
-    status: "draft",
+    // Approved by the owner on 3 December 2026, with the byline left as
+    // "[YOUR NAME]" until they supply the name.
+    status: "live",
+    updated: "2026-12-03",
+    approvedPlaceholders: [`[YOUR NAME]`],
     h1: `Crochet tank top vs crop top vs halter top`,
     eyebrow: `Comparison`,
     answer: `For a first crochet top, make the tank top. It has a simple shape, the fit is forgiving, and it uses the same basic stitches as the other two. The crop top is the next step, and the halter top is best after you have shaped one top, because the neck shaping takes practice.`,
-    byline: BY,
+    byline: `By [YOUR NAME], Meemi Art designer.`,
     linkToPatternAtTop: true,
     sections: [
       {
@@ -398,6 +409,29 @@ export const CROCHET_TOP_GUIDES: CrochetTopGuide[] = [
           {
             type: "p",
             text: `Most summer tops use DK (light) or worsted (medium) weight. The [Craft Yarn Council yarn weight standards](${CYC.href}) list the stitch counts for each weight. See [yarn weights explained](/resources/yarn-weights).`,
+          },
+          {
+            type: "images",
+            items: [
+              {
+                file: `yarn-weight-chart.png`,
+                width: 1200,
+                height: 1192,
+                alt: `Yarn weight chart for crochet: weights 0 to 7 with names, single crochet stitches per 4 inches and recommended hooks`,
+              },
+            ],
+          },
+          {
+            type: "table",
+            caption: `Yarn weights 0 to 7 with crochet stitches per 4 inches and recommended hook range`,
+            columns: [`Weight`, `Name`, `Stitches per 4 in`, `Hook`],
+            // The site's own yarn weight data, the same figures as the chart.
+            rows: YARN_WEIGHTS.map((weight) => [
+              String(weight.number),
+              weight.name,
+              weight.crochetGauge,
+              hookRangeLabel(weight),
+            ]),
           },
         ],
       },
@@ -678,6 +712,13 @@ export const CROCHET_TOP_PAGES: (CrochetTopGuide | CrochetTopHub)[] = [
 
 /** Pages the owner has approved. Only these are indexable and in the sitemap. */
 export const livePages = () => CROCHET_TOP_PAGES.filter((page) => page.status === "live");
+
+export const liveGuides = () =>
+  CROCHET_TOP_GUIDES.filter((guide) => guide.status === "live");
+
+/** Paths of crochet-top pages that are not live yet. Nothing may link to these. */
+export const draftPaths = () =>
+  new Set(CROCHET_TOP_PAGES.filter((page) => page.status !== "live").map((page) => page.path));
 
 /** Every string on a page that the owner wrote, for placeholder counting. */
 export function pageStrings(page: CrochetTopGuide | CrochetTopHub): string[] {

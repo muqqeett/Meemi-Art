@@ -9,6 +9,7 @@ import { siteConfig } from "@/lib/config";
 import {
   IMAGE_DIR,
   PATTERN_PATH,
+  draftPaths,
   type CrochetTopGuide,
   type CrochetTopHub,
   type GuideBlock,
@@ -40,6 +41,9 @@ function Inline({ text }: { text: string }) {
             </mark>
           );
         }
+        // A link to a page that is not live yet is shown as plain words, so a
+        // visitor is never sent to an unfinished draft.
+        if (draftPaths().has(token.href)) return token.label;
         const external = token.href.startsWith("http");
         return external ? (
           <a
@@ -185,6 +189,8 @@ function formatDate(iso: string) {
 
 export function CrochetTopGuidePage({ guide }: { guide: CrochetTopGuide }) {
   const { article, faq } = guideJsonLd(guide);
+  // Related links to pages that are still drafts are left out until they are live.
+  const related = guide.related.filter((link) => !draftPaths().has(link.href));
   const contents = [
     ...guide.sections.map((section) => section.title),
     ...(guide.faq ? [guide.faqHeading ?? "FAQ"] : []),
@@ -218,7 +224,7 @@ export function CrochetTopGuidePage({ guide }: { guide: CrochetTopGuide }) {
               </mark>
             )}
           </p>
-          {guide.linkToPatternAtTop && (
+          {guide.linkToPatternAtTop && !draftPaths().has(PATTERN_PATH) && (
             <p className="mt-3">
               Want the free pattern?{" "}
               <Link href={PATTERN_PATH} className="text-plum-500 underline underline-offset-4">
@@ -295,9 +301,10 @@ export function CrochetTopGuidePage({ guide }: { guide: CrochetTopGuide }) {
           </LearnSection>
         )}
 
+        {related.length > 0 && (
         <LearnSection title="Related">
           <ul className="pl-body list-disc space-y-2 pl-5 text-pl-muted">
-            {guide.related.map((link) => (
+            {related.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-plum-500 underline underline-offset-4">
                   {link.label}
@@ -306,6 +313,7 @@ export function CrochetTopGuidePage({ guide }: { guide: CrochetTopGuide }) {
             ))}
           </ul>
         </LearnSection>
+        )}
       </LearnPage>
     </>
   );

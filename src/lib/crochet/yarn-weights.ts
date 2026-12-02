@@ -28,6 +28,11 @@ export type YarnWeight = {
   hookMm: [number, number];
   /** The Council's own wording, where a plain range would misstate it. */
   hookLabel?: string;
+  /**
+   * Council crochet gauge: single crochet stitches per 4 in (10 cm). Lace is
+   * the exception and is measured in double crochet, hence the suffix.
+   */
+  crochetGauge: string;
   /** What it is commonly used for. */
   typicalProjects: string;
   /** The practical note that a table alone would leave out. */
@@ -37,6 +42,7 @@ export type YarnWeight = {
 export const YARN_WEIGHTS: YarnWeight[] = [
   {
     number: 0,
+    crochetGauge: "32–42 dc",
     name: "Lace",
     alsoCalled: ["Fingering (10-count crochet thread)", "Cobweb", "Thread"],
     hookMm: [1.4, 2.25],
@@ -46,6 +52,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 1,
+    crochetGauge: "21–32",
     name: "Super Fine",
     alsoCalled: ["Sock", "Fingering", "Baby"],
     hookMm: [2.25, 3.5],
@@ -54,6 +61,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 2,
+    crochetGauge: "16–20",
     name: "Fine",
     alsoCalled: ["Sport", "Baby"],
     hookMm: [3.5, 4.5],
@@ -62,6 +70,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 3,
+    crochetGauge: "12–17",
     name: "Light",
     alsoCalled: ["DK", "Light worsted"],
     hookMm: [4.5, 5.5],
@@ -70,6 +79,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 4,
+    crochetGauge: "11–14",
     name: "Medium",
     alsoCalled: ["Worsted", "Afghan", "Aran"],
     hookMm: [5.5, 6.5],
@@ -78,6 +88,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 5,
+    crochetGauge: "8–11",
     name: "Bulky",
     alsoCalled: ["Chunky", "Craft", "Rug"],
     hookMm: [6.5, 9.0],
@@ -86,6 +97,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 6,
+    crochetGauge: "7–9",
     name: "Super Bulky",
     alsoCalled: ["Super bulky", "Super chunky", "Roving"],
     hookMm: [9.0, 15.0],
@@ -94,6 +106,7 @@ export const YARN_WEIGHTS: YarnWeight[] = [
   },
   {
     number: 7,
+    crochetGauge: "6 and fewer",
     name: "Jumbo",
     alsoCalled: ["Jumbo", "Roving"],
     hookMm: [15.0, 19.0],
