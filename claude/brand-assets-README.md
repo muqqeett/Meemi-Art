@@ -46,3 +46,29 @@ Post only after the linked page is live. Titles and descriptions are in the chat
 - Use the PNGs on the site, compressed under 200 KB, with width and height set.
 - For retina, re-render the SVG at 2x.
 - Covers and decorative images: alt="" and loading="lazy" below the fold.
+
+## book-images/ (from "Crochet for Beginners" by Meemi Art, WebP, under 200 KB each)
+Technique diagrams from your own book. They are informative, so each needs alt text. They show techniques,
+not the crochet top itself, so steps 3 and 4 of the main pattern and the finished-top photos still need real photos.
+
+| File | Use on | Alt text |
+|---|---|---|
+| foundation-chain-steps | Main pattern step 1; beginner guide | Five steps for making and counting a foundation chain |
+| single-crochet-turning-rows | Main pattern step 2 (if the first row is sc); beginner guide | How to work single crochet and turn at the end of a row |
+| double-crochet-steps | Main pattern step 2 (if the first row is dc); beginner guide | Steps for working a double crochet stitch |
+| fastening-off-steps | Main pattern step 5 | Three steps for fastening off: cut the yarn, pull the tail through and tighten |
+| weaving-in-ends-steps | Main pattern step 5; fit fix guide | Four steps for weaving in yarn ends with a yarn needle |
+| slip-knot-steps | Beginner guide | Seven steps for tying a slip knot on a crochet hook |
+| half-double-crochet-steps | Beginner guide | Steps for working a half double crochet stitch |
+| slip-stitch-steps | Beginner guide | Steps for working a slip stitch |
+| yarn-over-types | Beginner guide | Standard yarn over, yarn under, and two wraps on the hook |
+| holding-the-hook | Beginner guide; /resources/hook-sizes | Pencil grip and knife grip for holding a crochet hook |
+| essential-crochet-kit | Beginner guide (tools); main pattern materials | Basic crochet kit: scissors, blunt yarn needle, tape measure and locking stitch marker |
+| crochet-hook-anatomy | /resources/hook-sizes | Parts of a crochet hook: tip, throat, shaft, thumb rest and handle |
+| gauge-swatch-measuring | Size guide; main pattern gauge section | Measuring stitches and rows inside a 10 cm (4 in) area of a gauge swatch |
+| yarn-texture-types | Yarn guide | Six yarn textures: smooth plied, ribbon, fuzzy, bouclé, chenille and thick-and-thin |
+| yarn-thickness-comparison | Yarn guide; /resources/yarn-weights | Yarn strands from thinner to thicker |
+| undo-stitches-frogging | Fit fix guide | Four steps for undoing stitches back to the working loop |
+| crocheting-over-yarn-tails | Fit fix guide (tidy finishing) | Laying the yarn tail along the stitch tops and crocheting over it |
+| magic-ring-steps | /blog/how-to-crochet-magic-ring | Four steps for making a magic ring |
+| book-cover-crochet-for-beginners | Beginner guide and hub, as a "Get the book" card, only once the book is on sale | Cover of Crochet for Beginners by Meemi Art |

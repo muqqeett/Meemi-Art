@@ -133,6 +133,9 @@ export default function AboutPage() {
             Every pattern is test-crocheted before it goes live. If you find a mistake, tell us
             and we’ll fix it for everyone. The update lands in your library for free.
           </p>
+          <p className={`${PROSE} order-3`}>
+            Patterns designed and test-crocheted by Mina Hart.
+          </p>
         </div>
 
         {/* Meemi stands in for the Sleepy Fox photo: the only copy of that photo

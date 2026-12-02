@@ -15,6 +15,7 @@
  *
  *   npm run seo:copy                 dry run — prints every change, writes nothing
  *   npm run seo:copy -- --apply      backs up the current values, then writes
+ *   npm run seo:copy -- --only <slug>[,<slug>] [--apply]   limit either to those rows
  *
  * A dry run is the default and `--apply` is the only way to write. Each run
  * with `--apply` first saves the values it is about to replace to
@@ -72,6 +73,10 @@ const ARTICLES: ArticleCopy[] = [
 
 const apply = process.argv.includes("--apply");
 const restoreIndex = process.argv.indexOf("--restore");
+// `--only slug[,slug]` limits a run to those rows, so approved changes can go
+// out without the ones still under review.
+const onlyIndex = process.argv.indexOf("--only");
+const only = onlyIndex === -1 ? null : (process.argv[onlyIndex + 1] ?? "").split(",").filter(Boolean);
 
 type Change = { table: "product" | "article"; slug: string; before: Record<string, string | null>; after: Record<string, string> };
 
@@ -143,7 +148,10 @@ async function main() {
     return;
   }
 
-  const { changes, missing } = await plan();
+  const planned = await plan();
+  const changes = only ? planned.changes.filter((change) => only.includes(change.slug)) : planned.changes;
+  const missing = planned.missing;
+  if (only) console.log(`Limited to: ${only.join(", ")}`);
 
   for (const slug of missing) console.log(`NOT FOUND (skipped): ${slug}`);
   if (changes.length === 0) console.log("Nothing to change: every value already matches.");

@@ -23,6 +23,7 @@ import {
   draftPaths,
   livePages,
   openPlaceholders,
+  pageStrings as pageStringsOf,
 } from "../src/lib/content/crochet-top-guides";
 import { crochetTopMetadata } from "../src/lib/content/crochet-top-seo";
 import { RESOURCES } from "../src/lib/content/resources";
@@ -146,21 +147,41 @@ check("a draft page approves no placeholders", CROCHET_TOP_PAGES.every((p) => p.
 check("the live page is in the sitemap list, drafts are not", livePages().length === 1 && !draftPaths().has(livePages()[0].path) && draftPaths().size === 7);
 const tankLd = guideJsonLd(CROCHET_TOP_GUIDES.find((g) => g.slug === "crochet-tank-vs-crop-vs-halter-top")!);
 check("the live page carries its date in Article data", tankLd.article.dateModified === "2026-12-03");
-check("the live page names no author while the byline is a placeholder", !("author" in tankLd.article));
+const tankAuthor = (tankLd.article as { author?: { "@type": string; name: string; worksFor: { name: string } } }).author;
+check(
+  "the live page's Article author is a Person, Mina Hart, working for Meemi Art",
+  tankAuthor?.["@type"] === "Person" && tankAuthor.name === "Mina Hart" && tankAuthor.worksFor.name === "Meemi Art",
+);
+check("no page still shows a designer-name placeholder", CROCHET_TOP_PAGES.every((p) => !pageStringsOf(p).some((t) => t.includes("[Designer name]") || t.includes("[YOUR NAME]"))));
 check("a live page must have an updated date", CROCHET_TOP_PAGES.every((p) => p.status !== "live" || Boolean(p.updated)));
 check("titles end in the brand", CROCHET_TOP_PAGES.every((p) => p.seoTitle.endsWith("| Meemi Art")));
 const plus = CROCHET_TOP_GUIDES.find((g) => g.slug === "plus-size-crochet-top-guide")!;
 const plusLd = guideJsonLd(plus);
 check("FAQ schema holds back answers with a placeholder", plusLd.faq?.mainEntity.length === 1, String(plusLd.faq?.mainEntity.length));
-check("Article names no author while the byline is a placeholder", !("author" in plusLd.article));
+check("every guide names Mina Hart as author", CROCHET_TOP_GUIDES.every((g) => g.authorName === "Mina Hart" && g.byline.startsWith("By Mina Hart, Meemi Art designer.")));
 check("Article has no dateModified until the page has a date", !("dateModified" in plusLd.article));
-const dated = guideJsonLd({ ...plus, updated: "2026-12-03", authorName: "Test Name" });
+const dated = guideJsonLd({ ...plus, updated: "2026-12-03" });
 check("with a date and author they appear", dated.article.dateModified === "2026-12-03" && "author" in dated.article);
 const fit = CROCHET_TOP_GUIDES.find((g) => g.slug === "fix-crochet-top-fit")!;
 check("a page with no complete FAQ emits no FAQ schema", guideJsonLd({ ...fit, faq: [{ q: "Q?", a: "[PLACEHOLDER]" }] }).faq === null);
 
 console.log("crochet top images");
-type Img = { file: string; width: number; height: number };
+type Img = { file: string; width: number; height: number; alt?: string };
+
+/** Width and height from a PNG or WebP header, without decoding the image. */
+function imageSize(buf: Buffer): { width: number; height: number } {
+  if (buf.toString("ascii", 1, 4) === "PNG") return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  const kind = buf.toString("ascii", 12, 16);
+  if (kind === "VP8 ") return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  return {
+    width: 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16)),
+    height: 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16)),
+  };
+}
 const images: Img[] = [];
 for (const p of CROCHET_TOP_PAGES) {
   images.push({ file: p.cover.file, width: 1200, height: 630 });
@@ -168,19 +189,29 @@ for (const p of CROCHET_TOP_PAGES) {
   const blocks = [...(p.intro ?? []), ...p.sections.flatMap((s) => s.blocks)];
   for (const b of blocks) {
     if (b.type === "images") images.push(...b.items);
-    if (b.type === "steps") images.push(...b.items.flatMap((i) => (i.image ? [i.image] : [])));
+    if (b.type === "steps") images.push(...b.items.flatMap((i) => i.images ?? []));
   }
 }
 const dir = "public/learn/crochet-tops/";
 check("every referenced image exists", images.every((i) => existsSync(dir + i.file)), images.filter((i) => !existsSync(dir + i.file)).map((i) => i.file).join());
 check(
-  "declared width and height match the PNG",
+  "declared width and height match the image file",
   images.every((i) => {
     if (!existsSync(dir + i.file)) return false;
-    const b = readFileSync(dir + i.file);
-    return b.readUInt32BE(16) === i.width && b.readUInt32BE(20) === i.height;
+    const size = imageSize(readFileSync(dir + i.file));
+    return size.width === i.width && size.height === i.height;
   }),
+  images
+    .filter((i) => existsSync(dir + i.file))
+    .filter((i) => {
+      const size = imageSize(readFileSync(dir + i.file));
+      return size.width !== i.width || size.height !== i.height;
+    })
+    .map((i) => i.file)
+    .join(),
 );
+check("every book diagram has alt text", images.filter((i) => i.file.startsWith("book/")).every((i) => (i.alt ?? "").trim().length > 0));
+check("the book cover card is not published yet", !existsSync(dir + "book/book-cover-crochet-for-beginners.webp"));
 check("every image is under 200 KB", images.every((i) => statSync(dir + i.file).size < 200 * 1024));
 check("covers are decorative on the page and described for sharing", CROCHET_TOP_PAGES.every((p) => p.cover.alt.length > 0));
 check("the corrected yarn weight chart is published", existsSync(dir + "yarn-weight-chart.png") && statSync(dir + "yarn-weight-chart.png").size < 200 * 1024);

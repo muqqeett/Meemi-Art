@@ -33,7 +33,15 @@ export function guideJsonLd(guide: CrochetTopGuide) {
     isAccessibleForFree: true,
     publisher: { "@id": entityIds.organization },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    ...(guide.authorName ? { author: { "@type": "Person", name: guide.authorName } } : {}),
+    ...(guide.authorName
+      ? {
+          author: {
+            "@type": "Person",
+            name: guide.authorName,
+            worksFor: { "@type": "Organization", "@id": entityIds.organization, name: siteConfig.name },
+          },
+        }
+      : {}),
     ...(guide.updated ? { dateModified: guide.updated } : {}),
   };
 

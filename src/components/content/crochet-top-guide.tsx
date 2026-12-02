@@ -133,7 +133,9 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case "images":
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div
+          className={`grid grid-cols-1 gap-4 ${block.items.length >= 3 ? "sm:grid-cols-3" : block.items.length === 2 ? "sm:grid-cols-2" : "max-w-xl"}`}
+        >
           {block.items.map((image) => (
             <Picture key={image.file} image={image} />
           ))}
@@ -145,9 +147,11 @@ function Block({ block }: { block: GuideBlock }) {
           {block.items.map((item, index) => (
             <li key={index}>
               <Inline text={item.text} />
-              {item.image && (
-                <div className="mt-3 max-w-sm">
-                  <Picture image={item.image} />
+              {item.images && (
+                <div className="mt-3 grid max-w-2xl gap-4 sm:grid-cols-2">
+                  {item.images.map((image) => (
+                    <Picture key={image.file} image={image} />
+                  ))}
                 </div>
               )}
             </li>
